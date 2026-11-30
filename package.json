@@ -1,0 +1,43 @@
+{
+  "name": "byo-quota-oauth-wrapper",
+  "version": "0.1.0",
+  "description": "Local 127.0.0.1 Fastify BFF and React SPA enabling per-user Google OAuth 2.0 PKCE sign-in, GCP project discovery, and x-goog-user-project Vertex AI quota attribution without gcloud.",
+  "author": "Michael Rapoport <michaelrapoport@gmail.com> (https://github.com/michaelrapoport)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michaelrapoport/byo-quota-oauth-wrapper.git"
+  },
+  "homepage": "https://github.com/michaelrapoport/byo-quota-oauth-wrapper#readme",
+  "bugs": {
+    "url": "https://github.com/michaelrapoport/byo-quota-oauth-wrapper/issues"
+  },
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/michaelrapoport"
+  },
+  "keywords": [
+    "google-cloud",
+    "vertex-ai",
+    "gemini",
+    "oauth2",
+    "pkce",
+    "byo-quota",
+    "fastify",
+    "react"
+  ],
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,green \"npm --prefix server run dev\" \"npm --prefix web run dev\"",
+    "build": "npm --prefix server run build && npm --prefix web run build",
+    "start": "npm --prefix server start",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix web run typecheck",
+    "test": "npm --prefix server test && npm --prefix web test",
+    "test:server": "npm --prefix server test",
+    "test:web": "npm --prefix web test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+server/dist/
+server/node_modules/
+web/dist/
+web/node_modules/
+.env
+.env.*
+oauth-client.json
+*.log
+.DS_Store
+coverage/
