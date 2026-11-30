@@ -1,18 +1,37 @@
-# BYO-Quota OAuth Wrapper (`byo-quota-oauth-wrapper`)
+![byo-quota-oauth-wrapper banner](assets/banner.png)
+
+# byo-quota-oauth-wrapper
+
+**Local `127.0.0.1` Fastify BFF and React workspace for per-user Google OAuth 2.0 sign-in and BYO-quota Vertex AI billing (`x-goog-user-project`).**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933.svg)](https://nodejs.org/)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa.svg)](https://github.com/sponsors/michaelrapoport)
 
-A local web workspace (Fastify `127.0.0.1` Backend-for-Frontend + React Vite SPA) that lets teams and open-source maintainers ship Gemini/Vertex AI tools where **every user signs in with their own Google account via OAuth 2.0 + PKCE and brings their own GCP Project for billing and quota (`x-goog-user-project`)**—eliminating shared API keys and removing any need for users to install or configure `gcloud` ADC.
+`byo-quota-oauth-wrapper` lets teams and open-source maintainers distribute a local Gemini / Vertex AI web workspace without handing out shared API keys or teaching teammates to install `gcloud`. Each user signs in with their own Google account via OAuth 2.0 PKCE, picks their own GCP project, and runs Vertex AI inference billed and IAM-governed strictly under their own account.
 
-## Features
+---
 
-- **Zero Browser Token Exposure:** OAuth 2.0 `refresh_token` and `access_token` remain strictly on the local `127.0.0.1` Fastify server (`0600` session file), never sent to browser JS.
-- **DNS Rebinding & CSRF Hardening:** Enforces `Host` header validation (`127.0.0.1:<port>` / `localhost:<port>`), loopback-only CORS, `HttpOnly; SameSite=Strict` launch cookie, and `X-Local-CSRF` verification.
-- **Automatic GCP Project Discovery:** Uses Cloud Resource Manager (`projects:search`) to list accessible active projects, plus a manual project ID fallback and region selector.
-- **Per-User Vertex AI Streaming:** Instantiates `@google/genai` with `vertexai: true`, the user's `OAuth2Client`, and `x-goog-user-project`, streaming responses over SSE with actionable error banners for IAM/billing/API-disabled states.
+## What Makes It Different
 
-## Installation & Quick Start
+- **Zero Tokens in the Browser:** OAuth 2.0 `refresh_token` and `access_token` values stay exclusively inside the local `127.0.0.1` Fastify BFF (`0600` session file) and are never sent to browser `localStorage`, `sessionStorage`, or SPA payloads.
+- **Hardened Against Localhost Attacks:** Enforces strict `Host` header validation (`127.0.0.1:<port>` / `localhost:<port>`) to block DNS rebinding, loopback-only CORS, `HttpOnly; SameSite=Strict` launch cookies, and `X-Local-CSRF` header verification.
+- **Per-User Quota & IAM Attribution:** Every `@google/genai` Vertex AI call authenticates with the signed-in user's `OAuth2Client` and sets `x-goog-user-project` to their chosen GCP project.
+
+## Key Capabilities
+
+- **One-Click OAuth 2.0 + PKCE (`S256`):** Browser sign-in via an ephemeral `127.0.0.1` callback listener using your app's Desktop/Installed OAuth client.
+- **Automatic GCP Project Discovery:** Queries Cloud Resource Manager (`projects:search`) for active projects, paired with a manual `projectId` input fallback and Vertex AI region picker.
+- **Actionable GCP Error Mapping:** Streams Server-Sent Events (`/api/chat/stream`) with abort support and translates `403 SERVICE_DISABLED`, missing `roles/aiplatform.user`, or `429` quota errors into clear UI guidance with direct API enablement links.
+
+## Tech Stack
+
+- **Backend (BFF):** Node.js `>=20`, TypeScript, `Fastify v5`, `@fastify/cookie`, `@fastify/cors`, `@fastify/static`, `zod`
+- **Google & Auth SDKs:** `@google/genai`, `google-auth-library`, Cloud Resource Manager v3 REST API
+- **Frontend (SPA):** `React 19`, `Vite 8`, TypeScript
+- **Testing:** `vitest` (Fastify security/SSE route tests + `@testing-library/react` / `jsdom` UI tests)
+
+## Quick Start
 
 ```bash
 git clone https://github.com/michaelrapoport/byo-quota-oauth-wrapper.git
@@ -25,20 +44,19 @@ npm run build
 npm test
 ```
 
-### Configure OAuth Client
-
-Set `BYO_OAUTH_CLIENT_ID` / `BYO_OAUTH_CLIENT_SECRET` (see [.env.example](.env.example)), or place your downloaded Google Cloud Desktop OAuth JSON at `./oauth-client.json` (see [examples/oauth-client.example.json](examples/oauth-client.example.json)).
-
-### Run in Development or Production
+Configure your Google Cloud Desktop OAuth client via [.env.example](.env.example) (`BYO_OAUTH_CLIENT_ID` / `BYO_OAUTH_CLIENT_SECRET`) or `./oauth-client.json` (see [examples/oauth-client.example.json](examples/oauth-client.example.json)), then launch:
 
 ```bash
-# Development (Fastify BFF on :3001 + Vite HMR on :5173)
+# Development mode (Fastify BFF on :3001 + Vite HMR on :5173)
 npm run dev
-
-# Production (builds web/dist and serves SPA + API from http://127.0.0.1:3001)
-npm run build
-npm start
 ```
+
+## Runtime Modes
+
+| Mode | Command | How It Runs |
+|---|---|---|
+| **Development (`dev`)** | `npm run dev` | Runs `tsx watch` Fastify BFF (`127.0.0.1:3001`) alongside Vite HMR (`127.0.0.1:5173`) |
+| **Production (`start`)** | `npm run build && npm start` | Serves the built `web/dist` React bundle and `/api/*` from the single `127.0.0.1:3001` Fastify origin |
 
 ## Documentation
 
@@ -48,11 +66,11 @@ npm start
 - [Security Policy](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 
-## Support & Donations
+## Support
 
-If you find this project helpful and want to support ongoing open-source work:
+If this template helps your team adopt per-user Vertex AI safely, consider supporting its development:
 
-- **Cash / Card (GitHub Sponsors):** [https://github.com/sponsors/michaelrapoport](https://github.com/sponsors/michaelrapoport)
+- **GitHub Sponsors (Cash / Card):** [https://github.com/sponsors/michaelrapoport](https://github.com/sponsors/michaelrapoport)
 - **Crypto:**
   - **Bitcoin (BTC):** `19ZDZWMcUYhwPaHSft7ghB1cuYctBA4VYS`
   - **Ethereum (ETH):** `0xEa467B363C4169eE5FcF2878afA2a97Bd75CB915`
@@ -62,4 +80,4 @@ If you find this project helpful and want to support ongoing open-source work:
 ## Author & License
 
 - **Author:** **Michael Rapoport** — [michaelrapoport@gmail.com](mailto:michaelrapoport@gmail.com) · [github.com/michaelrapoport](https://github.com/michaelrapoport)
-- **License:** [MIT License](LICENSE) — Copyright (c) 2026 Michael Rapoport
+- **License:** [MIT License](LICENSE)
